@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raincheck · Compare two roofs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#143936;font:16px/1.45 system-ui,sans-serif}
+.wrap{max-width:1160px;margin:auto;padding:0 4vw 36px}header,.line,.key,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:76px;border-bottom:1px solid #cbd7cb}strong{font-size:23px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}
+h1{font-size:clamp(34px,5vw,60px);letter-spacing:-.055em;line-height:1.05;margin:30px 0 10px}
+p{margin:0 0 25px;color:#506762}h2{font-size:18px;letter-spacing:-.025em;margin:0}
+small,footer{font-size:13px}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,31%);gap:18px}
+article,form,section{border-radius:22px;background:white;min-width:0;padding:24px}article{background:#103b3a;color:#fcfff8}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.scores>div{border-left:3px solid currentColor;padding-left:14px}
+.a{color:#74e4d4}.b{color:#ffbf81}.scores output{display:block;font-size:clamp(34px,4vw,52px);font-weight:650;letter-spacing:-2px;line-height:1.18}.scores small{color:#dcf1ea}
+#takeaway{color:#f8fff5;min-height:3em;margin:0 0 16px}article .line{color:#c0d9d3;font-size:13px}
+#bars{display:flex;gap:1%;height:150px;margin:12px 0 4px;background:repeating-linear-gradient(to bottom,#ffffff22 0 1px,transparent 1px 25%);border-bottom:1px solid #ffffff70}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #c6d3ce;background:#fff;border-radius:10px;padding:9px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #458ef0;outline-offset:3px}
+#bars button{flex:1;border:none;background:transparent;display:flex;align-items:end;justify-content:center;gap:7%;border-radius:4px;padding:0;min-width:0}
+#bars button:hover,#bars button[aria-pressed=true]{background:#ffffff24;box-shadow:0 0 0 1px #ffffff80}
+#bars span{width:37%;min-height:2px;background:currentColor;border-radius:4px 4px 0 0}
+#detail{font-size:14px;text-align:center}nav{margin-top:12px}nav button{background:transparent;border-color:#ffffff55;padding:4px 11px}
+label{display:flex;justify-content:space-between;margin:17px 0 6px;font-size:14px;gap:4px}output{font-weight:650}
+input,select,textarea{width:100%}textarea{cursor:text;resize:vertical}input{accent-color:#15796c;cursor:pointer;margin:0}#roofB{accent-color:#b35513}
+#error{color:#a42812}form button{font-size:13px;padding:6px 10px}form small{display:block;color:#48615c;margin-top:9px}
+section{margin-top:18px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px}
+th,td{text-align:right;border-bottom:1px solid #e2e9e3;padding:10px 0}th:first-child{text-align:left;font-weight:450}
+thead th:nth-child(2){color:#00766b}thead th:nth-child(3){color:#a64909}
+footer{color:#516962;margin-top:18px}#csv{font-size:13px}#totalRain{font-weight:600}
+@media(max-width:790px){main{grid-template-columns:1fr}article,form,section{padding:17px}header{height:62px}table{font-size:14px}th:first-child{max-width:135px}#detail{font-size:12px}.scores>div{padding-left:9px}header small{max-width:130px;text-align:right}}
+</style>
+</head>
+<body><div class="wrap">
+<header><strong><svg aria-hidden="true" width="29" height="32" viewBox="0 0 30 34"><path fill="#16776e" d="M15 1Q2 17 2 21a13 13 0 0 0 26 0Q28 17 15 1"/><path stroke="#b1fae7" stroke-width="3" fill="none" d="m7 22 8-7 8 7"/></svg>Raincheck</strong><small>ROOFTOP WATER LAB</small></header>
+<h1>Two roofs. One rainy fortnight.</h1>
+<p>How much more garden watering can a larger roof cover? Compare two empty tanks under the same 14 days of rain.</p>
+<main>
+<article>
+<div class="line"><h2>Watering demand met</h2><span id="totalRain"></span></div>
+<div class="scores">
+<div class="a"><b id="nameA"></b><output id="score"></output><small id="daysA"></small></div>
+<div class="b"><b id="nameB"></b><output id="scoreB"></output><small id="daysB"></small></div>
+</div>
+<p id="takeaway" aria-live="polite"></p>
+<div class="line"><b>Water left after watering</b><span id="scale"></span></div>
+<div id="bars" role="group" aria-label="Select a day to inspect both tanks"></div>
+<div class="line"><span>Day 1</span><span>Day 7</span><span>Day 14</span></div>
+<nav aria-label="Inspect a day"><button id="prev" aria-label="Previous day">‹</button><div id="detail" aria-live="polite"></div><button id="next" aria-label="Next day">›</button></nav>
+</article>
+<form id="settings">
+<div class="line"><h2>Experiment</h2><button type="reset">Reset</button></div>
+<label for="weather">Rainfall pattern</label>
+<select id="weather"><option>Monsoon bursts</option><option>Steady drizzle</option><option>One big storm</option><option>Custom rainfall</option></select>
+<div id="manual" hidden><label for="custom">14 daily readings in mm</label>
+<textarea rows="3" id="custom" aria-describedby="error">12,0,4,18,3,0,0,6,21,0,0,4,2,0</textarea><small id="error" role="alert"></small></div>
+<label for="roof">Roof A <output id="area"></output></label><input type="range" id="roof" min="5" max="200" step="5" value="20">
+<label for="roofB">Roof B <output id="areaB"></output></label><input type="range" id="roofB" min="5" max="200" step="5" value="40">
+<label for="tank">Each tank <output id="capacity"></output></label><input type="range" id="tank" min="50" max="3000" step="50" value="500">
+<label for="need">Daily use per garden <output id="demand"></output></label><input type="range" id="need" min="10" max="400" step="10" value="120">
+<small>All three example patterns total 70 mm. Switch between them to see why timing matters.</small>
+</form>
+</main>
+<section><div class="line"><h2>14-day water balance</h2><button id="csv" type="button">Download CSV ↓</button></div>
+<table><thead><tr><th scope="col">Measure</th><th scope="col" id="headA">Roof A</th><th scope="col" id="headB">Roof B</th></tr></thead><tbody id="balance"></tbody></table>
+<small>Tank estimates use 50 L steps from 50 to 3,000 L. A dash means no tested size meets 90% of total demand.</small></section>
+<footer>Example rainfall only. Each millimetre on one square metre yields one litre before losses. The model collects 80%, spills any excess, then waters the garden. Leftover water carries into the next day. Values are rounded for display. All calculations stay on this device.<br>AI-assisted prototype · Hermes and Codex</footer>
+<script src="model.js"></script><script src="compare.js"></script><script src="app.js"></script>
+</div></body></html>
